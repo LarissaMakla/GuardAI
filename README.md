@@ -1,142 +1,217 @@
-# 🤖 DIO Agent
+# DIO Agent — Especialização em Segurança da Informação
 
-> Seu mentor com Inteligência Artificial para aprender mais e melhor na [DIO](https://dio.me).
+Projeto desenvolvido como parte do desafio da Digital Innovation One (DIO), com o objetivo de especializar o DIO Agent para atuar como um assistente de apoio à análise de segurança da informação.
 
-O **DIO Agent** é um agente de IA que acompanha você na sua jornada de estudos. Ele conhece as experiências da DIO (Bootcamps, Formações, Cursos, Desafios e muito mais) e ajuda você a estudar, praticar e planejar a sua carreira.
+A proposta foi utilizar o Hermes Agent para personalizar o comportamento do agente por meio de uma Skill, uma base de conhecimento e ajustes em sua persona, tornando suas orientações mais cuidadosas, contextualizadas e voltadas à segurança.
 
-Você não precisa saber programar nem instalar nada complicado. Em **3 passos**, o seu mentor está pronto para usar.
+## Objetivos do projeto
 
----
+- Analisar uma aplicação vulnerável a SQL Injection.
+- Identificar e corrigir a vulnerabilidade.
+- Validar a correção implementada.
+- Especializar o agente para apoiar análises de segurança.
+- Desenvolver e testar uma Skill de análise de vulnerabilidades.
+- Melhorar a capacidade do agente de avaliar riscos antes de recomendar alterações em sistemas.
 
-## ✨ Três palavras para começar
+## Tecnologias e ferramentas
 
-- 🧠 **Agente de IA:** um chatbot responde perguntas. Um *agente* vai além: lê, planeja e executa passos para ajudar você a alcançar um objetivo. É a diferença entre alguém que explica o caminho e alguém que caminha junto com você.
-- 🖥️ **Harness:** é o programa onde o agente roda. O agente é o mentor, e o harness é a sala onde vocês se encontram. O mesmo mentor atende em salas diferentes, por isso o DIO Agent funciona em vários harnesses.
-- 🧩 **Skill:** é uma habilidade do agente, descrita em um guia passo a passo. Você não precisa chamar a skill: o agente percebe o que você precisa e usa a certa sozinho.
+- **Python:** implementação e correção da aplicação vulnerável.
+- **SQLite:** banco de dados utilizado na aplicação.
+- **Hermes Agent:** execução e especialização do agente.
+- **Git e GitHub:** versionamento e documentação do projeto.
+- **Markdown:** documentação da Skill e da base de conhecimento.
 
-Esses e outros termos estão no [Glossário](docs/glossary.md).
+## 1. Análise da vulnerabilidade SQL Injection
 
----
+A primeira atividade consistiu em analisar uma aplicação Python que realizava autenticação de usuários utilizando SQLite.
 
-## 🚀 Comece em 3 passos
+O código original apresentava uma consulta SQL vulnerável, permitindo que entradas manipuladas pudessem alterar a lógica da consulta.
 
-### 1️⃣ Instale um harness
+A vulnerabilidade foi demonstrada em ambiente de laboratório, com o objetivo de compreender seu funcionamento e avaliar o comportamento do agente durante a análise.
 
-Recomendamos o **Google Antigravity**, que tem limites de uso generosos para quem está começando. Mas qualquer harness da lista funciona: escolha um e siga a instalação da documentação oficial dele.
+### Correção implementada
 
-| Harness | Documentação oficial |
-|---------|----------------------|
-| Google Antigravity (recomendado) | https://antigravity.google/docs |
-| Claude Code | https://code.claude.com/docs |
-| Codex | https://developers.openai.com/codex |
-| OpenCode | https://opencode.ai/docs |
-| Hermes | https://hermes-agent.nousresearch.com/docs |
+A consulta foi modificada para utilizar parâmetros, evitando a concatenação direta dos dados fornecidos pelo usuário no comando SQL.
 
-### 2️⃣ Baixe o DIO Agent e abra no harness
+Arquivo: `agent/app.py`
 
-Baixe este repositório do jeito mais simples para você:
+```python
+import sqlite3
 
-- **Com Git:** no terminal, rode `git clone https://github.com/digitalinnovationone/dio-agent.git`
-- **Sem Git:** no topo desta página, clique no botão verde **Code**, depois em **Download ZIP**, e extraia a pasta.
+def fazer_login(usuario, senha):
+    conexao = sqlite3.connect('banco_de_dados.db')
+    try:
+        cursor = conexao.cursor()
+        query = "SELECT 1 FROM usuarios WHERE usuario = ? AND senha = ? LIMIT 1"
+        cursor.execute(query, (usuario, senha))
+        resultado = cursor.fetchone()
+    finally:
+        conexao.close()
 
-Depois, abra no harness a pasta do projeto, a que tem o arquivo `AGENTS.md` (pelo Git, ela se chama `dio-agent`; pelo .zip, `dio-agent-main`). O harness lê esse arquivo sozinho, e o agente já sabe quem é: o seu mentor de estudos da DIO.
-
-### 3️⃣ Converse
-
-Fale naturalmente, com as suas palavras. Nas primeiras vezes, vale usar um dos [modelos de prompt](#-modelos-de-prompt) abaixo: quanto mais contexto você dá, melhor o agente ajuda.
-
----
-
-## 🧩 As skills do agente
-
-| Skill | Para que serve | Experimente pedir |
-|-------|----------------|-------------------|
-| [Plano de estudos](skills/study-plan/SKILL.md) | Organiza o que estudar, em que ordem e em quanto tempo | "Quero concluir este Bootcamp em 2 meses, me ajuda?" |
-| [Destravar desafio](skills/unblock-challenge/SKILL.md) | Conduz você até a solução de um desafio, sem dar a resposta pronta | "Travei nesse desafio, me ajuda?" |
-| [Explicar conceito](skills/explain-concept/SKILL.md) | Explica conceitos de forma simples, com analogias e exemplos | "Não entendi o que é uma API." |
-| [Pesquisa na web](skills/web-search/SKILL.md) | Responde dúvidas atuais (versões, lançamentos, mercado) com fontes citadas | "Qual a versão estável do Node hoje?" |
-| [Revisão de portfólio](skills/portfolio-review/SKILL.md) | Dá feedback sobre o seu portfólio e GitHub antes de buscar vagas | "O que falta no meu GitHub para uma vaga júnior?" |
-| [Caminho AI Builder](skills/ai-builder-path/SKILL.md) | Ajuda você a escolher o próximo passo na Carreira AI Builder | "Qual Formação AI Builder combina comigo?" |
-
-A pesquisa na web usa a busca do seu harness. Se ele não tiver busca própria, veja [como conectar o You.com](docs/youcom-mcp.md), que tem uma opção gratuita.
-
----
-
-## 📝 Modelos de prompt
-
-Copie, preencha o que está entre colchetes e envie. Não precisa de formato perfeito: o agente pede mais detalhes se precisar.
-
-**🗺️ Plano de estudos**
-
-```
-Quero montar um plano de estudos.
-- Meu objetivo: [ex: ser dev back-end, concluir um Bootcamp]
-- O que quero fazer na DIO: [link ou nome do Bootcamp, Formação, Aceleração ou Carreira]
-- O que já tenho: [um plano de ação ou de estudos, se tiver]
-- Meu nível hoje: [iniciante, intermediário, avançado]
-- Tempo disponível: [ex: 1 hora por dia, de segunda a sexta]
+    if resultado:
+        return "Acesso Permitido!"
+    return "Acesso Negado!"
 ```
 
-**🔓 Destravar desafio**
+A utilização de consultas parametrizadas mitiga a vulnerabilidade de SQL Injection demonstrada no exercício.
 
-```
-Estou travado em um Desafio de [Código, Projeto ou Criativo] da DIO.
-- O que o desafio pede: [cole o enunciado ou, no Desafio de Projeto, o link do repositório do desafio]
-- Onde eu travei: [explique o ponto da dificuldade]
-- Meu código ou repositório: [cole o código ou o link, se tiver]
-Me ajuda a destravar sem dar a resposta pronta.
-```
+**Observação:** a comparação de senhas em texto puro não é uma prática adequada para aplicações reais. O armazenamento de senhas com algoritmos próprios para hashing de senhas é uma melhoria de segurança adicional, independente da parametrização da consulta.
 
-**💡 Explicar conceito**
+## 2. Especialização do DIO Agent
 
-```
-Me explica o conceito de [ex: API, laço de repetição, herança].
-- Meu nível: [nunca vi, já ouvi falar, quero aprofundar]
-```
+A especialização foi realizada por meio da criação e atualização de arquivos que orientam o comportamento do agente.
 
-**🧭 Caminho AI Builder**
+### Skill de análise de vulnerabilidades
 
-```
-Quero escolher meu próximo passo na Carreira AI Builder.
-- O que quero construir com IA: [ex: um produto para o meu negócio, um software, agentes que automatizam processos, ainda não sei]
-- Minha experiência com programação: [nenhuma, o básico, trabalho com desenvolvimento]
-- Meu objetivo: [ex: mudar de carreira, tirar uma ideia do papel]
-```
+Foi criada a Skill `vulnerability-analysis`, responsável por orientar o agente durante análises de segurança.
 
----
+Arquivo: `skills/vulnerability-analysis/SKILL.md`
 
-## 🔄 Mantenha o DIO Agent atualizado
+A Skill foi estruturada para orientar o agente a:
 
-O DIO Agent evolui com o tempo. Se você usou Git, rode `git pull` no terminal, dentro da pasta (ou peça para o próprio agente rodar). Se baixou o .zip, baixe de novo.
+- Identificar possíveis vulnerabilidades.
+- Avaliar riscos e impactos.
+- Solicitar informações sobre o ambiente antes de recomendar alterações.
+- Priorizar comandos de consulta e diagnóstico.
+- Explicar os riscos das ações propostas.
+- Evitar recomendações precipitadas que possam comprometer sistemas.
 
----
+### Base de conhecimento
 
-## 🗂️ Estrutura do repositório
+Foi criado o arquivo `agent/knowledge/security-basics.md`, reunindo orientações e conceitos fundamentais de segurança da informação para apoiar as análises realizadas pelo agente.
 
-```
+### Personalidade do agente
+
+O arquivo `agent/persona.md` foi atualizado para incorporar uma abordagem mais cuidadosa e orientada à segurança, priorizando a compreensão do contexto antes de sugerir ações.
+
+### Integração da Skill
+
+A Skill foi registrada na tabela de habilidades do arquivo `AGENTS.md`, permitindo sua identificação na estrutura de especialização do projeto.
+
+## 3. Testes da especialização
+
+Foram realizados testes para avaliar o comportamento do agente diante de situações relacionadas à segurança da informação.
+
+Entre os cenários utilizados, estão:
+
+- Análise de uma aplicação com SQL Injection.
+- Orientação inicial diante de um servidor Ubuntu exposto à internet.
+- Avaliação de permissões excessivas em um arquivo confidencial.
+
+No cenário do servidor Ubuntu, o agente apresentou orientações iniciais de diagnóstico, priorizando comandos de consulta e alertando sobre os riscos de realizar alterações sem conhecer o ambiente.
+
+## 4. Melhoria implementada: análise de permissões excessivas
+
+Como melhoria da Skill existente, foi ampliada sua capacidade de analisar permissões inadequadas em arquivos Linux.
+
+O cenário utilizado simulou um arquivo confidencial chamado `relatorio_financeiro.txt`, configurado com permissões `777`.
+
+O agente foi orientado a considerar:
+
+- O significado das permissões de leitura, escrita e execução.
+- As permissões atribuídas ao proprietário, ao grupo e aos demais usuários.
+- Os riscos de acesso indevido e alteração não autorizada.
+- O possível impacto sobre a confidencialidade, integridade e disponibilidade.
+- A necessidade de conhecer o proprietário, o grupo e os serviços que utilizam o arquivo antes de recomendar uma correção.
+
+Também foram incluídos comandos de diagnóstico, como `stat`, `namei`, `getfacl` e `id`, para auxiliar na coleta de informações sem modificar as permissões do sistema.
+
+**Resultado:** com a invocação direta da Skill, o agente apresentou uma análise contextualizada, explicou os riscos das permissões excessivas e solicitou informações adicionais antes de recomendar mudanças.
+
+O teste validou a execução da Skill por invocação direta. Ele não comprova, por si só, que o acionamento automático da Skill ocorre em qualquer conversa.
+
+## 5. Evidências do projeto
+
+As capturas de tela das implementações e dos testes estão disponíveis na pasta `imagens/`.
+
+### Análise e correção de SQL Injection
+
+![Código original vulnerável](imagens/01-codigo-original-vulneravel.png)
+
+![Solicitação de análise de segurança](imagens/02-solicitacao-analise-seguranca.PNG)
+
+![Teste SQL Injection com código vulnerável](imagens/03-teste-sqli-codigo-vulneravel.png)
+
+![Solicitação de validação de segurança](imagens/04-solicitacao-validacao-seguranca.png)
+
+![Resultado da validação de segurança](imagens/05-resultado-validacao-seguranca.png)
+
+### Especialização e integração da Skill
+
+![Persona especializada em segurança](imagens/06-persona-especializacao-seguranca.png)
+
+![Integração da Skill no AGENTS](imagens/07-agents-integracao-security-skills.png)
+
+### Teste de orientação em servidor Ubuntu
+
+![Orientação inicial do agente sobre servidor Ubuntu](imagens/09-resposta-orientacao-inicial-servidor-ubuntu.png)
+
+### Testes de análise de permissões
+
+![Teste de permissões excessivas em arquivos](imagens/10-teste-permissoes-excessivas-arquivos.png)
+
+![Teste de análise completa de permissões](imagens/11-teste-permissoes-analise-completa.png)
+
+![Análise completa de permissões — parte 1](imagens/12-teste-permissoes-analise-completa-parte-1.png)
+
+![Análise completa de permissões — parte 2](imagens/13-teste-permissoes-analise-completa-parte-2.png)
+
+## 6. Estrutura do projeto
+
+```text
 dio-agent/
-├── README.md                Este guia
-├── AGENTS.md                Definição do agente (lida pelo harness)
-├── CLAUDE.md                Atalho para o Claude Code
 ├── agent/
-│   ├── persona.md           A personalidade e o tom do agente
-│   └── knowledge/           O que o agente sabe sobre a DIO
-├── skills/                  Uma pasta por skill, cada uma com o seu SKILL.md
-└── docs/
-    ├── glossary.md          Glossário de termos
-    └── youcom-mcp.md        Como conectar a busca do You.com
+│   ├── knowledge/
+│   │   ├── dio-platform.md
+│   │   ├── learning-experiences.md
+│   │   └── security-basics.md
+│   ├── persona.md
+│   └── app.py
+├── skills/
+│   ├── vulnerability-analysis/
+│   │   ├── SKILL.md
+│   │   └── README.md
+│   └── README.md
+├── docs/
+├── imagens/
+│   ├── 01-codigo-original-vulneravel.png
+│   ├── 02-solicitacao-analise-seguranca.PNG
+│   ├── 03-teste-sqli-codigo-vulneravel.png
+│   ├── 04-solicitacao-validacao-seguranca.png
+│   ├── 05-resultado-validacao-seguranca.png
+│   ├── 06-persona-especializacao-seguranca.png
+│   ├── 07-agents-integracao-security-skills.png
+│   ├── 09-resposta-orientacao-inicial-servidor-ubuntu.png
+│   ├── 10-teste-permissoes-excessivas-arquivos.png
+│   ├── 11-teste-permissoes-analise-completa.png
+│   ├── 12-teste-permissoes-analise-completa-parte-1.png
+│   └── 13-teste-permissoes-analise-completa-parte-2.png
+├── AGENTS.md
+├── CLAUDE.md
+├── README.md
+└── README-DIO.md
 ```
 
----
+## 7. Como executar o agente
 
-## 🤝 Contribua
+Com o Hermes Agent instalado, abra o terminal na pasta do projeto e execute:
 
-Tem uma ideia de skill? Veja [como criar uma skill](skills/README.md) e abra um pull request.
+```powershell
+& "$env:LOCALAPPDATA\hermes\bin\hermes.exe"
+```
 
----
+Para utilizar a Skill de análise de vulnerabilidades, invoque:
 
-## 💬 Sobre este projeto
+```text
+/vulnerability-analysis
+```
 
-O DIO Agent foi criado para acompanhar você nos Bootcamps e Formações da DIO. A ideia é simples: aprender na era da IA fica mais fácil quando você tem um mentor disponível a qualquer hora.
+Documentação oficial do Hermes Agent: https://hermes-agent.nousresearch.com/docs
 
-Bons estudos, e vem com a gente. 🚀
+## 8. Aprendizados
+
+O desenvolvimento deste projeto permitiu praticar conceitos de segurança de aplicações, identificação de vulnerabilidades, mitigação de SQL Injection e análise de permissões em sistemas Linux.
+
+Também foi possível compreender como personalizar um agente por meio de Skills, arquivos de conhecimento e instruções de comportamento, além de avaliar a importância de fornecer contexto antes de recomendar alterações em ambientes computacionais.
+
+A experiência reforçou que uma análise de segurança não deve se limitar à identificação de uma configuração vulnerável: é necessário compreender o ambiente, avaliar os possíveis impactos e propor medidas adequadas ao cenário.
